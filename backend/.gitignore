@@ -38,7 +38,13 @@ env/
 
 # Database
 *.db
+*.db-wal
+*.db-shm
 *.sqlite3
+data/*.db
+data/*.db-wal
+data/*.db-shm
+!data/.gitkeep
 
 # Testing
 .pytest_cache/

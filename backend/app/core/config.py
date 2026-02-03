@@ -9,8 +9,8 @@ class Settings(BaseSettings):
     # CORS
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:5173"]
 
-    # Database
-    DATABASE_URL: str = "sqlite:///./app.db"
+    # Database (SQLite with WAL mode)
+    DATABASE_URL: str = "sqlite:///./data/app.db"
 
     class Config:
         env_file = ".env"

@@ -25,7 +25,7 @@ Poly Whaling 是一个前后端分离的 Web 应用项目。
 | 包管理器(前端) | Yarn |
 | 后端框架 | FastAPI (Python 3.12+) |
 | 包管理器(后端) | UV |
-| 数据库 | SQLite (开发) / PostgreSQL (生产) |
+| 数据库 | SQLite (WAL 并行模式) |
 | API 规范 | RESTful |
 
 ---
@@ -58,7 +58,7 @@ Poly Whaling 是一个前后端分离的 Web 应用项目。
                                   │
                                   ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                        数据库 (SQLite/PostgreSQL)                │
+│                      数据库 (SQLite WAL Mode)                    │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -68,42 +68,85 @@ Poly Whaling 是一个前后端分离的 Web 应用项目。
 
 ```
 poly-whaling/
-├── docs/                       # 项目文档
-│   ├── PRD.md                  # 产品需求文档
-│   ├── TASK.md                 # 任务文档
-│   ├── TEST_CASES.md           # 测试用例文档
-│   └── ARCHITECTURE.md         # 系统架构文档
+├── .gitignore                          # Git 忽略文件配置
 │
-├── backend/                    # 后端项目
-│   ├── app/
-│   │   ├── api/
-│   │   │   └── routes/         # API 路由层
-│   │   ├── core/               # 核心配置
-│   │   │   └── config.py       # 应用配置
-│   │   ├── models/             # 数据库模型 (ORM)
-│   │   ├── schemas/            # Pydantic 数据模型
-│   │   ├── services/           # 业务逻辑层
-│   │   ├── utils/              # 工具函数
-│   │   └── main.py             # 应用入口
-│   ├── tests/                  # 后端测试
-│   ├── pyproject.toml          # Python 项目配置
-│   └── uv.lock                 # 依赖锁定文件
+├── docs/                               # 项目文档
+│   ├── ARCHITECTURE.md                 # 系统架构文档
+│   ├── PRD.md                          # 产品需求文档
+│   ├── TASK.md                         # 任务文档
+│   └── TEST_CASES.md                   # 测试用例文档
 │
-└── frontend/                   # 前端项目
-    ├── src/
-    │   ├── assets/             # 静态资源
-    │   ├── components/         # 可复用组件
-    │   ├── pages/              # 页面组件
-    │   ├── hooks/              # 自定义 Hooks
-    │   ├── services/           # API 调用服务
-    │   ├── utils/              # 工具函数
-    │   ├── App.tsx             # 根组件
-    │   ├── main.tsx            # 入口文件
-    │   └── index.css           # 全局样式
-    ├── package.json            # Node.js 项目配置
-    ├── tailwind.config.js      # Tailwind 配置
-    ├── vite.config.ts          # Vite 配置
-    └── yarn.lock               # 依赖锁定文件
+├── backend/                            # 后端项目 (Python/UV/FastAPI)
+│   ├── .env.example                    # 环境变量示例
+│   ├── .gitignore                      # 后端 Git 忽略配置
+│   ├── .python-version                 # Python 版本锁定
+│   ├── README.md                       # 后端说明文档
+│   ├── pyproject.toml                  # Python 项目配置 (UV)
+│   ├── uv.lock                         # UV 依赖锁定文件
+│   ├── main.py                         # 开发入口 (可选)
+│   │
+│   ├── app/                            # 应用主目录
+│   │   ├── __init__.py
+│   │   ├── main.py                     # FastAPI 应用入口
+│   │   │
+│   │   ├── api/                        # API 层
+│   │   │   ├── __init__.py
+│   │   │   └── routes/                 # 路由定义
+│   │   │       ├── __init__.py
+│   │   │       └── health.py           # 健康检查路由
+│   │   │
+│   │   ├── core/                       # 核心配置
+│   │   │   ├── __init__.py
+│   │   │   └── config.py               # 应用配置 (Settings)
+│   │   │
+│   │   ├── models/                     # 数据库模型 (ORM)
+│   │   │   └── __init__.py
+│   │   │
+│   │   ├── schemas/                    # Pydantic 数据模型
+│   │   │   └── __init__.py
+│   │   │
+│   │   ├── services/                   # 业务逻辑层
+│   │   │   └── __init__.py
+│   │   │
+│   │   └── utils/                      # 工具函数
+│   │       └── __init__.py
+│   │
+│   └── tests/                          # 后端测试
+│       └── __init__.py
+│
+└── frontend/                           # 前端项目 (React/Yarn/Tailwind)
+    ├── .env.example                    # 环境变量示例
+    ├── .gitignore                      # 前端 Git 忽略配置
+    ├── README.md                       # 前端说明文档
+    ├── index.html                      # HTML 入口
+    ├── package.json                    # Node.js 项目配置
+    ├── yarn.lock                       # Yarn 依赖锁定文件
+    │
+    ├── eslint.config.js                # ESLint 配置
+    ├── postcss.config.js               # PostCSS 配置
+    ├── tailwind.config.js              # Tailwind CSS 配置
+    ├── tsconfig.json                   # TypeScript 配置
+    ├── tsconfig.app.json               # 应用 TS 配置
+    ├── tsconfig.node.json              # Node TS 配置
+    ├── vite.config.ts                  # Vite 构建配置
+    │
+    ├── public/                         # 公共静态资源
+    │   └── vite.svg                    # Vite 图标
+    │
+    └── src/                            # 源代码目录
+        ├── App.tsx                     # 根组件
+        ├── main.tsx                    # 应用入口
+        ├── index.css                   # 全局样式 (Tailwind)
+        ├── vite-env.d.ts               # Vite 类型声明
+        │
+        ├── assets/                     # 静态资源
+        │   └── react.svg               # React 图标
+        │
+        ├── components/                 # 可复用组件 (待创建)
+        ├── pages/                      # 页面组件 (待创建)
+        ├── hooks/                      # 自定义 Hooks (待创建)
+        ├── services/                   # API 调用服务 (待创建)
+        └── utils/                      # 工具函数 (待创建)
 ```
 
 ---
@@ -141,6 +184,61 @@ poly-whaling/
 - 版本前缀: `/api/v1`
 - 响应格式: JSON
 - 状态码遵循 HTTP 标准
+
+### 4.4 数据库配置
+
+#### SQLite WAL 并行模式
+
+项目使用 SQLite 作为数据库，启用 WAL (Write-Ahead Logging) 模式以支持并行读写：
+
+```python
+# app/core/database.py
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import sessionmaker
+
+DATABASE_URL = "sqlite:///./data/app.db"
+
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={
+        "check_same_thread": False,  # 允许多线程访问
+        "timeout": 30,               # 连接超时时间
+    },
+    pool_pre_ping=True,
+)
+
+# 启用 WAL 模式和性能优化
+@event.listens_for(engine, "connect")
+def set_sqlite_pragma(dbapi_connection, connection_record):
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA journal_mode=WAL")       # WAL 模式
+    cursor.execute("PRAGMA synchronous=NORMAL")     # 同步模式
+    cursor.execute("PRAGMA cache_size=-64000")      # 64MB 缓存
+    cursor.execute("PRAGMA foreign_keys=ON")        # 外键约束
+    cursor.execute("PRAGMA busy_timeout=5000")      # 忙等待超时
+    cursor.close()
+
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+```
+
+#### WAL 模式优势
+
+| 特性 | 说明 |
+|-----|------|
+| 并行读取 | 多个读操作可以同时进行 |
+| 读写并行 | 读操作不会阻塞写操作 |
+| 更好的并发 | 适合 Web 应用多用户场景 |
+| 崩溃恢复 | 更可靠的崩溃恢复机制 |
+
+#### 数据库文件结构
+
+```
+backend/
+└── data/
+    ├── app.db          # 主数据库文件
+    ├── app.db-wal      # WAL 日志文件
+    └── app.db-shm      # 共享内存文件
+```
 
 ---
 
@@ -222,11 +320,11 @@ poly-whaling/
                            │
                            ▼
                      ┌──────────────┐
-                     │   SQLite     │
+                     │ SQLite (WAL) │
                      └──────────────┘
 ```
 
-### 7.2 生产环境 (规划)
+### 7.2 生产环境
 
 ```
 ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
@@ -236,9 +334,11 @@ poly-whaling/
                                                 │
                                                 ▼
                                          ┌──────────────┐
-                                         │  PostgreSQL  │
+                                         │ SQLite (WAL) │
                                          └──────────────┘
 ```
+
+> 注: SQLite WAL 模式在中小规模应用中表现优异，适合单服务器部署。如需水平扩展，可迁移至 PostgreSQL。
 
 ---
 
